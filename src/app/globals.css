@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 
 :root {
   --background: #ffffff;
@@ -23,4 +26,56 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.sample{
+  background: linear-gradient(130deg, #ffc400 0, #ff9100 33%, #ff530f 66%, #e62c6d 87%, #b25aff 100%);
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  background-clip: text;
+}
+
+.button{
+  display: inline-block;
+  padding: 12px 32px;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+  background: transparent;
+  border-radius: 16px !important; /* makes it oval/pill */
+  border: 3px solid transparent;
+  cursor: pointer;
+
+  /* gradient border */
+  border-image: linear-gradient(
+      130deg,
+      #ffc400 0%,
+      #ff9100 33%,
+      #ff530f 66%,
+      #e62c6d 87%,
+      #b25aff 100%
+    )
+    1;
+  border-image-slice: 1;
+
+  /* smooth hover */
+  transition: all 0.3s ease;
+}
+
+/* In globals.css or Tailwind config */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-100%); }
+}
+.animate-marquee {
+  animation: marquee 15s linear infinite;
 }
