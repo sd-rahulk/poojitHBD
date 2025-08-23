@@ -9,7 +9,7 @@ const faces = [
   "/friend4.png",
   "/friend5.png",
   "/friend6.png",
-  "/friend7.png",
+  "/friend1.jpg",
 ];
 
 type CardType = {

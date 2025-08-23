@@ -8,7 +8,7 @@ const loader = new THREE.TextureLoader();
 
 export default function HorrorGame() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"playing" | "won" | "lost">("playing");
+  const [status, setStatus] = useState<"intro" | "playing" | "won" | "lost" | "rules">("intro"); // added rules state
 
   useEffect(() => {
     if (status !== "playing") return;
@@ -46,6 +46,7 @@ export default function HorrorGame() {
       top: number;
       front: number;
       back: number;
+      isGrounded: boolean = false;
 
       constructor({
         width,
@@ -106,25 +107,21 @@ export default function HorrorGame() {
         this.applyGravity(ground);
       }
 
-      isGrounded: boolean = false;
+      applyGravity(ground: Box) {
+        this.velocity.y += this.gravity;
 
-applyGravity(ground: Box) {
-  this.velocity.y += this.gravity;
+        if (boxCollision({ box1: this, box2: ground })) {
+          const friction = 0.5;
+          this.velocity.y *= friction;
+          this.velocity.y = -this.velocity.y;
 
-  if (boxCollision({ box1: this, box2: ground })) {
-    const friction = 0.5;
-    this.velocity.y *= friction;
-    this.velocity.y = -this.velocity.y;
-
-    // Snap to top of ground and mark as grounded
-    this.position.y = ground.top + this.height / 2;
-    this.isGrounded = true;
-  } else {
-    this.position.y += this.velocity.y;
-    this.isGrounded = false;
-  }
-}
-
+          this.position.y = ground.top + this.height / 2;
+          this.isGrounded = true;
+        } else {
+          this.position.y += this.velocity.y;
+          this.isGrounded = false;
+        }
+      }
     }
 
     function boxCollision({ box1, box2 }: { box1: Box; box2: Box }) {
@@ -171,8 +168,6 @@ applyGravity(ground: Box) {
       w: { pressed: false },
     };
 
-    let canJump = true;
-
     window.addEventListener("keydown", (event) => {
       switch (event.code) {
         case "KeyA":
@@ -188,11 +183,10 @@ applyGravity(ground: Box) {
           keys.w.pressed = true;
           break;
         case "Space":
-          case "Space":
-  if (cube.isGrounded) {
-    cube.velocity.y = 0.08;
-  }
-  break;
+          if (cube.isGrounded) {
+            cube.velocity.y = 0.08;
+          }
+          break;
       }
     });
 
@@ -209,9 +203,6 @@ applyGravity(ground: Box) {
           break;
         case "KeyW":
           keys.w.pressed = false;
-          break;
-        case "Space":
-          canJump = true;
           break;
       }
     });
@@ -289,22 +280,68 @@ applyGravity(ground: Box) {
     };
   }, [status]);
 
+  // Rules overlay (used in intro + rules button after game)
+  const RulesOverlay = (
+    <div className="absolute inset-0 bg-black bg-opacity-90 flex flex-col items-center justify-center text-purple-200 text-center z-20 p-6">
+      <h1 className="text-4xl font-extrabold mb-4 text-purple-400 animate-pulse">
+        🕹 Survival Horror
+      </h1>
+      <div className="max-w-lg text-lg leading-relaxed text-orange-200 space-y-3">
+        <p>
+          ⚡ Survive{" "}
+          <span className="text-orange-400 font-bold">30 seconds</span> without
+          getting caught.
+        </p>
+        <p>
+          🟢 <span className="text-purple-300">W A S D</span> — Move
+        </p>
+        <p>
+          ⬆️ <span className="text-purple-300">Space</span> — Jump
+        </p>
+        <p>💀 Avoid enemies, don’t fall into the void.</p>
+        <p className="text-sm text-purple-400">
+          Move your cursor to change the camera
+        </p>
+      </div>
+      <button
+        onClick={() => setStatus("playing")}
+        className="mt-8 px-6 py-3 bg-gradient-to-r from-purple-600 to-orange-600 text-white font-bold rounded-xl shadow-lg hover:scale-105 transition-transform"
+      >
+        Start Game
+      </button>
+    </div>
+  );
+
   return (
     <div className="w-screen h-screen relative">
       {/* 3D Canvas Mount Point */}
       <div ref={mountRef} className="w-full h-full bg-black" />
+
+      {/* Intro Screen */}
+      {status === "intro" && RulesOverlay}
+
+      {/* Rules screen (accessible from Game Over / Victory) */}
+      {status === "rules" && RulesOverlay}
 
       {/* Game Over Popup */}
       {status === "lost" && (
         <div className="absolute inset-0 bg-black bg-opacity-80 flex flex-col items-center justify-center text-white text-center z-10">
           <h1 className="text-4xl font-bold mb-4 animate-bounce">💀 Game Over</h1>
           <p className="text-xl">You were caught or fell into the void!</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-6 px-4 py-2 bg-red-600 hover:bg-red-700 rounded"
-          >
-            Restart
-          </button>
+          <div className="mt-6 flex space-x-4">
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded"
+            >
+              Restart
+            </button>
+            <button
+              onClick={() => setStatus("rules")}
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded"
+            >
+              Rules
+            </button>
+          </div>
         </div>
       )}
 
@@ -312,16 +349,27 @@ applyGravity(ground: Box) {
       {status === "won" && (
         <div className="absolute inset-0 bg-green-900 bg-opacity-80 flex flex-col items-center justify-center text-white text-center z-10">
           <h1 className="text-4xl font-bold mb-4 animate-pulse">🎉 You Survived!</h1>
-          <p className="text-xl">You lasted 30 seconds. Well done! <br />
-          <span className="text-lg">Encode this and navigate to the next challenge! ✋ <br /></span>
-          <span className="text-lq">/faq</span>
+          <p className="text-xl">
+            You lasted 30 seconds. Well done! <br />
+            <span className="text-lg">
+              Encode this and navigate to the next challenge! ✋ <br />
+            </span>
+            <span className="text-lq">/faq</span>
           </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-6 px-4 py-2 bg-green-600 hover:bg-green-700 rounded"
-          >
-            Play Again
-          </button>
+          <div className="mt-6 flex space-x-4">
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded"
+            >
+              Play Again
+            </button>
+            <button
+              onClick={() => setStatus("rules")}
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded"
+            >
+              Rules
+            </button>
+          </div>
         </div>
       )}
     </div>

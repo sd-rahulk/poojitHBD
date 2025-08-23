@@ -71,6 +71,8 @@ export default function UrlChaseHome() {
           ) : (
             <p className="text-green-400 font-bold">
               You stopped the slug: /{stoppedSlug} 🎉
+              <br />
+              Now navigate to <span className="font-mono">/happybirthdaypoojit</span>
             </p>
           )}
         </div>

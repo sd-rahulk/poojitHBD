@@ -302,7 +302,7 @@ useEffect(() => {
 
       {/* HUD */}
       <div className="w-full max-w-[960px] flex flex-col md:flex-row items-start md:items-center justify-between px-4 py-3 gap-2 md:gap-6">
-        <div className="text-xl font-semibold text-purple-300">Angry Friend 2D</div>
+        <div className="text-xl font-semibold text-purple-300">Angry Friend Poojit</div>
         <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-6">
           <div>Pigs: <span className="text-emerald-400">{pigsRemaining}</span></div>
           <div>Score: <span className="text-cyan-400">{score}</span></div>
@@ -374,7 +374,7 @@ useEffect(() => {
       </div>
 
       <div className="mt-3 text-sm text-gray-400 max-w-[900px]">
-        Adjust angle and power using sliders. Press "Launch" to fire the friend face. Knock down all pigs to score points.
+        Adjust angle and power using sliders. Press "Launch" to fire the Poojit face. Knock down all pigs to score points.
       </div>
     </div>
     

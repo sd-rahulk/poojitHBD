@@ -387,10 +387,20 @@ export default function BirthdayPage() {
         >
           Here’s to another year of smiles, surprises, and endless happiness 🥂
         </Section>
+        <Section
+          id="banner"
+          kicker="BIRTHDAY • 04"
+          title="🎉 Celebrate with Us!"
+        >
+          <button className="bg-pink-500 text-white py-2 px-4 rounded" onClick={() => {window.location.href='/photos.html'}}>
+            Join the Celebration
+          </button>
+        </Section>
 
         <footer className="border-t border-white/10 bg-black/40 py-10 text-center text-white/60">
           Made with ❤️ for Poojit’s Birthday
         </footer>
+
       </div>
     </main>
   );

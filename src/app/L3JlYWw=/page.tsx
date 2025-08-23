@@ -57,7 +57,7 @@ const App = () => {
   // Function to handle the modal's submit button click.
   const handleSubmit = () => {
     // Redirect the user to the home page.
-    window.location.href = '/';
+    window.location.href = '/punchtext';
   };
 
   return (

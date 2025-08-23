@@ -16,7 +16,8 @@ export default function Home() {
         </h1>
         <p className="text-lg text-gray-300 mt-4">
           Play the Game; *Digital craftman(Poojit)*<br />
-          Prepare for the unexpected!!
+          Prepare for the unexpected!! <br />
+          <span className="text-purple-400">Some games are designed to be as a bug, but beware of the traps!</span>
         </p>
       </div>
 
